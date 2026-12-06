@@ -209,6 +209,7 @@ function render(data) {
   els.direction.textContent = data.direction.label;
   els.routeBadge.textContent = data.route;
   applyDirSwitchUI(data.direction.mode);
+  document.body.dataset.route = data.route; // tints the whole page per route
   clearError();
 
   const arrivalsLabel = (data.arrivalsBoxLabel || 'ARRIVALS');

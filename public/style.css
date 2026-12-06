@@ -8,7 +8,8 @@
   --road-l:     16px;   /* spine-x - road-w/2  */
   --info-ml:    60px;   /* stop-info margin-left (road-l + road-w + gap) */
 
-  --bg:         #0d0f13;
+  --bg:             #0d0f13;
+  --bg-translucent: rgba(13,15,19,.96);
   --panel:      #12151c;
   --panel2:     #181c26;
   --border:     #232838;
@@ -26,6 +27,28 @@
   --passed-dot: #2d5c40;
 }
 
+/* Whole-page tint per route — a stronger, impossible-to-miss signal (on
+   top of the badge/buttons/bus icon) for which route is currently shown.
+   Still dark/high-contrast, just blue for X27 and purple for X37. */
+body[data-route="X27"] {
+  --bg:             #0a1226;
+  --bg-translucent: rgba(10,18,38,.96);
+  --panel:      #101b3c;
+  --panel2:     #152458;
+  --border:     #24366e;
+  --road-bg:    #16254a;
+  --road-edge:  #2a3f78;
+}
+body[data-route="X37"] {
+  --bg:             #170b28;
+  --bg-translucent: rgba(23,11,40,.96);
+  --panel:      #201038;
+  --panel2:     #2b1754;
+  --border:     #432a70;
+  --road-bg:    #24123e;
+  --road-edge:  #3f2566;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -34,6 +57,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  transition: background-color .3s ease;
 }
 
 /* ---- top bar ---- */
@@ -41,8 +65,9 @@ body {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; gap: 12px;
   padding: 11px 16px;
-  background: rgba(13,15,19,0.96);
+  background: var(--bg-translucent);
   border-bottom: 1px solid var(--border);
+  transition: background-color .3s ease;
   backdrop-filter: blur(10px);
 }
 .route-badge {
