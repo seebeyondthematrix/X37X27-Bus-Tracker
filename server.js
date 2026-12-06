@@ -193,8 +193,21 @@ async function fetchArrivals(route, stopCode) {
   }).filter((v) => v.expectedArrival != null);
 }
 
-function chooseGroup(groups, requestedId, route) {
-  if (requestedId) return groups.find((g) => g.id === requestedId) || groups[0];
+// Direction ids differ per route, but every route's two directions are one
+// of these two kinds — classify by label so the client can ask for
+// "manhattan" / "bayridge" without knowing the raw MTA direction id.
+function classifyDirection(label) {
+  return /BAY RIDGE/i.test(label || '') ? 'bayridge' : 'manhattan';
+}
+
+function chooseGroup(groups, requestedDir, route) {
+  if (requestedDir === 'manhattan' || requestedDir === 'bayridge') {
+    const match = groups.find((g) => classifyDirection(g.label) === requestedDir);
+    if (match) return match;
+  } else if (requestedDir) {
+    const match = groups.find((g) => g.id === requestedDir);
+    if (match) return match;
+  }
   return groups.find((g) => g.id === route.defaultDirection) || groups[0];
 }
 
@@ -275,8 +288,8 @@ async function handleData(req, res) {
     res.end(JSON.stringify({
       route:       route.label,
       updatedAt:   new Date().toISOString(),
-      direction:   { id: group.id, label: group.label },
-      directions:  groups.map((g) => ({ id: g.id, label: g.label })),
+      direction:   { id: group.id, label: group.label, mode: classifyDirection(group.label) },
+      directions:  groups.map((g) => ({ id: g.id, label: g.label, mode: classifyDirection(g.label) })),
       stops:       group.stops.map((s) => ({ id: s.id, name: s.name, borough: boroughOf(s) })),
       vehicles:    placed,
       arrivals,

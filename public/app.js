@@ -4,9 +4,15 @@ const ROW_H      = 56;    // must match --row-h
 const REFRESH_MS = 15000;
 const SOON_MINS  = 10;    // minutes threshold for "leave now"
 const ROUTE_KEY  = 'bus-tracker-route';
+const DIR_KEY    = 'bus-tracker-dir';
 
 let currentRoute = (localStorage.getItem(ROUTE_KEY) || 'X27').toUpperCase();
 if (currentRoute !== 'X27' && currentRoute !== 'X37') currentRoute = 'X27';
+
+// null = "use this route's own default direction"; once the user picks a
+// direction explicitly, it applies across both routes until changed again.
+let currentDirMode = localStorage.getItem(DIR_KEY) || null;
+if (currentDirMode !== 'manhattan' && currentDirMode !== 'bayridge') currentDirMode = null;
 
 // Top-down SVG bus, front (windshield) at BOTTOM (bus travels downward on screen).
 function busSvg() {
@@ -47,6 +53,7 @@ const els = {
   etaHeader:       document.getElementById('eta-header'),
   routeBadge:      document.getElementById('route-badge'),
   routeSwitch:     document.getElementById('route-switch'),
+  dirSwitch:       document.getElementById('dir-switch'),
   quickLink:       document.getElementById('quick-link'),
 };
 
@@ -118,6 +125,25 @@ els.routeSwitch.addEventListener('click', (e) => {
 });
 applyRouteSwitchUI();
 
+// ---- Direction switch (Manhattan bound / Bay Ridge bound — works for both routes) ----
+function applyDirSwitchUI(mode) {
+  els.dirSwitch.querySelectorAll('.route-btn').forEach((btn) => {
+    const active = btn.dataset.dir === mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+}
+els.dirSwitch.addEventListener('click', (e) => {
+  const btn = e.target.closest('.route-btn');
+  if (!btn) return;
+  currentDirMode = btn.dataset.dir;
+  localStorage.setItem(DIR_KEY, currentDirMode);
+  applyDirSwitchUI(currentDirMode);
+  setStatus('', 'Connecting…');
+  els.line.innerHTML = '';
+  tick();
+});
+
 // ---- Destination ETA box ----
 function renderDestEta(vehicles, etaDestStopName) {
   const relevant = vehicles
@@ -175,6 +201,7 @@ function renderArrivals(arrivals, primaryStopLabel) {
 function render(data) {
   els.direction.textContent = data.direction.label;
   els.routeBadge.textContent = data.route;
+  applyDirSwitchUI(data.direction.mode);
   clearError();
 
   const arrivalsLabel = (data.arrivalsBoxLabel || 'ARRIVALS');
@@ -370,7 +397,8 @@ function render(data) {
 // ---- Polling ----
 async function tick() {
   try {
-    const res  = await fetch(`/api/data?route=${encodeURIComponent(currentRoute)}`);
+    const dirParam = currentDirMode ? `&dir=${encodeURIComponent(currentDirMode)}` : '';
+    const res  = await fetch(`/api/data?route=${encodeURIComponent(currentRoute)}${dirParam}`);
     const data = await res.json();
     if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
     render(data);
