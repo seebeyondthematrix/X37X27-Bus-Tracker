@@ -129,6 +129,7 @@ body {
   transition: background .15s, color .15s, border-color .15s;
 }
 .route-btn:hover { color: var(--text); }
+#dir-switch { margin-bottom: 10px; }
 .route-btn.active {
   /* each route button carries its own --btn-color (set in JS from the API's
      per-route color) so the active pill always matches that route's bus icons */
