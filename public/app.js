@@ -18,28 +18,28 @@ function timeBasedDirMode() {
 let currentDirMode = timeBasedDirMode();
 
 // Top-down SVG bus, front (windshield) at BOTTOM (bus travels downward on
-// screen). Colored per route and labeled with its route number so two
-// routes' buses are never mistaken for each other.
+// screen). Colored per route and labeled with its route number, large and
+// bold, so two routes' buses are never mistaken for each other even on a
+// small phone screen.
 function busSvg(color, routeDigits) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 29" width="17" height="29">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 37" width="24" height="40">
     <!-- body -->
-    <rect x="1" y="1" width="15" height="27" rx="3" fill="${color}"/>
+    <rect x="1" y="1" width="20" height="35" rx="3.5" fill="${color}"/>
     <!-- rear window (top) -->
-    <rect x="3" y="2.5" width="11" height="4.5" rx="1.2" fill="#5a9ce0" opacity=".85"/>
-    <!-- left side windows -->
-    <rect x="1.2" y="8.5"  width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
-    <rect x="1.2" y="13.3" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
-    <!-- route number, large and centered -->
-    <text x="8.5" y="17.3" text-anchor="middle" font-size="5.6" font-weight="800"
+    <rect x="3.5" y="2.5" width="15" height="5.5" rx="1.5" fill="#5a9ce0" opacity=".85"/>
+    <!-- left side window -->
+    <rect x="1.5" y="10.5" width="4" height="5" rx="1" fill="#5a9ce0" opacity=".7"/>
+    <!-- route number, large and bold — the main way to tell routes apart -->
+    <rect x="2" y="16.5" width="18" height="12" rx="2.5" fill="rgba(0,0,0,.18)"/>
+    <text x="11" y="25.5" text-anchor="middle" font-size="11" font-weight="800"
       font-family="-apple-system,Helvetica,Arial,sans-serif" fill="#fff">${esc(routeDigits)}</text>
-    <!-- right side windows -->
-    <rect x="12.8" y="8.5"  width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
-    <rect x="12.8" y="13.3" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
+    <!-- right side window -->
+    <rect x="16.5" y="10.5" width="4" height="5" rx="1" fill="#5a9ce0" opacity=".7"/>
     <!-- front windshield (bottom) -->
-    <rect x="3" y="22.5" width="11" height="5.3" rx="1.5" fill="#5a9ce0" opacity=".9"/>
+    <rect x="3.5" y="30" width="15" height="6" rx="1.8" fill="#5a9ce0" opacity=".9"/>
     <!-- headlights -->
-    <rect x="3"   y="26.8" width="3" height="1.2" rx=".4" fill="#fff" opacity=".7"/>
-    <rect x="11"  y="26.8" width="3" height="1.2" rx=".4" fill="#fff" opacity=".7"/>
+    <rect x="3.5" y="34.5" width="4" height="1.4" rx=".5" fill="#fff" opacity=".7"/>
+    <rect x="14.5" y="34.5" width="4" height="1.4" rx=".5" fill="#fff" opacity=".7"/>
   </svg>`;
 }
 
@@ -322,11 +322,13 @@ function render(data) {
     sub.className = 'stop-sub';
     const nearby = data.vehicles.find((v) => v.approachingIndex === i);
     if (nearby) {
-      sub.textContent = nearby.atStop
+      const status = nearby.atStop
         ? 'Bus stopped here'
         : nearby.presentableDistance
           ? `Bus ${nearby.presentableDistance}`
           : 'Bus approaching';
+      const pax = paxLabel(nearby);
+      sub.textContent = pax ? `${status} · ${pax}` : status;
     }
 
     info.appendChild(nameRow);
@@ -337,6 +339,10 @@ function render(data) {
   });
 
   // Place bus icons on the road
+  // The bus icon sits right on the road itself (narrow), so nothing here
+  // extends sideways into the stop-label column — passenger/capacity info
+  // is shown as text in the relevant stop's own sub-line instead (see
+  // above), never as a floating element that could cover a label.
   data.vehicles.forEach((v) => {
     const y = busY(v);
     if (y == null) return;
@@ -344,34 +350,7 @@ function render(data) {
     const bus = document.createElement('div');
     bus.className = 'bus';
     bus.style.top = `${y}px`;
-
-    // SVG icon — colored and numbered per route so X27/X37 are never confused
-    const iconWrap = document.createElement('div');
-    iconWrap.innerHTML = busSvg(routeColor, routeDigits);
-
-    // Passenger bubble
-    const bubble = document.createElement('div');
-    bubble.className = 'bus-bubble';
-
-    const label = paxLabel(v);
-    if (label) {
-      const paxEl = document.createElement('div');
-      paxEl.className = 'bus-pax';
-      paxEl.textContent = label;
-      bubble.appendChild(paxEl);
-      if (v.passengerCount != null && v.passengerCapacity) {
-        const barWrap = document.createElement('div');
-        barWrap.className = 'pax-bar-wrap';
-        const bar = document.createElement('div');
-        bar.className = 'pax-bar';
-        bar.style.width = `${Math.min(100, Math.round(v.passengerCount / v.passengerCapacity * 100))}%`;
-        barWrap.appendChild(bar);
-        bubble.appendChild(barWrap);
-      }
-    }
-
-    bus.appendChild(iconWrap);
-    bus.appendChild(bubble);
+    bus.innerHTML = busSvg(routeColor, routeDigits);
     els.line.appendChild(bus);
   });
 

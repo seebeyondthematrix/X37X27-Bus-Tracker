@@ -287,43 +287,23 @@ body {
    ============================================================ */
 .bus {
   position: absolute;
-  /* centered on the road spine; SVG is 17 px wide */
-  left: calc(var(--spine-x) - 8.5px);
+  /* centered on the road spine; SVG is 24 px wide. Passenger/capacity info
+     lives in the relevant stop's own sub-line (in normal document flow),
+     not here, so the icon never has to extend sideways and cover a label. */
+  left: calc(var(--spine-x) - 12px);
   transform: translateY(-50%);
   z-index: 8;
-  display: flex;
-  align-items: center;
   transition: top 1.5s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.5));
 }
-.bus svg { display: block; flex-shrink: 0; }
+.bus svg { display: block; }
 
-/* passenger bubble to the right of the road */
-.bus-bubble {
-  margin-left: calc(var(--road-w) / 2 - 8.5px + 10px);
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 8px;
-  min-width: 68px;
-}
-.bus-pax {
-  font-size: 11px; font-weight: 600; color: var(--text);
-  white-space: nowrap;
-}
-/* capacity bar */
-.pax-bar-wrap {
-  margin-top: 4px;
-  height: 3px;
-  background: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.pax-bar {
-  height: 100%;
-  background: var(--accent-lt);
-  border-radius: 2px;
-  transition: width 1s ease;
+/* A bit larger still on phone-width screens, where the route number is the
+   main way to tell two buses apart at a glance. */
+@media (max-width: 679px) {
+  .bus { left: calc(var(--spine-x) - 14px); }
+  .bus svg { width: 28px; height: 47px; }
 }
 
 .empty {
