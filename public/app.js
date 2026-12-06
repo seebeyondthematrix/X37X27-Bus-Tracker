@@ -1,70 +1,53 @@
 'use strict';
 
-const ROW_H      = 76;    // must match --row-h
+const ROW_H      = 56;    // must match --row-h
 const REFRESH_MS = 15000;
 const SOON_MINS  = 10;    // minutes threshold for "leave now"
+const ROUTE_KEY  = 'bus-tracker-route';
 
-// WMO weather code → { label, symbol (unicode text, not emoji) }
-const WX_CODES = {
-  0: { label: 'Clear sky',      sym: '☀' },
-  1: { label: 'Mainly clear',   sym: '☀' },
-  2: { label: 'Partly cloudy',  sym: '⛅' },
-  3: { label: 'Overcast',       sym: '☁' },
-  45:{ label: 'Foggy',          sym: '░' },
-  48:{ label: 'Icy fog',        sym: '░' },
-  51:{ label: 'Light drizzle',  sym: '☔' },
-  53:{ label: 'Drizzle',        sym: '☔' },
-  55:{ label: 'Heavy drizzle',  sym: '☔' },
-  61:{ label: 'Light rain',     sym: '☔' },
-  63:{ label: 'Rain',           sym: '☔' },
-  65:{ label: 'Heavy rain',     sym: '☔' },
-  71:{ label: 'Light snow',     sym: '❄' },
-  73:{ label: 'Snow',           sym: '❄' },
-  75:{ label: 'Heavy snow',     sym: '❄' },
-  80:{ label: 'Showers',        sym: '☔' },
-  81:{ label: 'Showers',        sym: '☔' },
-  82:{ label: 'Heavy showers',  sym: '☔' },
-  95:{ label: 'Thunderstorm',   sym: '⛈' },
-  96:{ label: 'Thunderstorm',   sym: '⛈' },
-  99:{ label: 'Thunderstorm',   sym: '⛈' },
-};
+let currentRoute = (localStorage.getItem(ROUTE_KEY) || 'X27').toUpperCase();
+if (currentRoute !== 'X27' && currentRoute !== 'X37') currentRoute = 'X27';
 
-// Top-down SVG bus, front (windshield) at BOTTOM (bus travels toward Manhattan = downward on screen).
+// Top-down SVG bus, front (windshield) at BOTTOM (bus travels downward on screen).
 function busSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 38" width="22" height="38">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 29" width="17" height="29">
     <!-- body -->
-    <rect x="1" y="1.5" width="20" height="35" rx="3.5" fill="#1450c8"/>
+    <rect x="1" y="1" width="15" height="27" rx="3" fill="#1450c8"/>
     <!-- rear window (top) -->
-    <rect x="3.5" y="3"  width="15" height="5.5" rx="1.5" fill="#5a9ce0" opacity=".85"/>
+    <rect x="3" y="2.5" width="11" height="4.5" rx="1.2" fill="#5a9ce0" opacity=".85"/>
     <!-- left side windows -->
-    <rect x="1.5" y="11" width="4"  height="4.5" rx="1"   fill="#5a9ce0" opacity=".75"/>
-    <rect x="1.5" y="17" width="4"  height="4.5" rx="1"   fill="#5a9ce0" opacity=".75"/>
-    <rect x="1.5" y="23" width="4"  height="4.5" rx="1"   fill="#5a9ce0" opacity=".75"/>
+    <rect x="1.2" y="8.5"  width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
+    <rect x="1.2" y="13.3" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
+    <rect x="1.2" y="18.1" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
     <!-- right side windows -->
-    <rect x="16.5" y="11" width="4" height="4.5" rx="1"   fill="#5a9ce0" opacity=".75"/>
-    <rect x="16.5" y="17" width="4" height="4.5" rx="1"   fill="#5a9ce0" opacity=".75"/>
-    <rect x="16.5" y="23" width="4" height="4.5" rx="1"   fill="#5a9ce0" opacity=".75"/>
+    <rect x="12.8" y="8.5"  width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
+    <rect x="12.8" y="13.3" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
+    <rect x="12.8" y="18.1" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
     <!-- front windshield (bottom) -->
-    <rect x="3.5" y="29.5" width="15" height="7"  rx="2"   fill="#5a9ce0" opacity=".9"/>
+    <rect x="3" y="22.5" width="11" height="5.3" rx="1.5" fill="#5a9ce0" opacity=".9"/>
     <!-- headlights -->
-    <rect x="3.5" y="35" width="4"   height="1.5" rx=".5"  fill="#fff" opacity=".7"/>
-    <rect x="14.5" y="35" width="4"  height="1.5" rx=".5"  fill="#fff" opacity=".7"/>
+    <rect x="3"   y="26.8" width="3" height="1.2" rx=".4" fill="#fff" opacity=".7"/>
+    <rect x="11"  y="26.8" width="3" height="1.2" rx=".4" fill="#fff" opacity=".7"/>
   </svg>`;
 }
 
 // ---- DOM refs ----
 const els = {
-  line:       document.getElementById('line'),
-  direction:  document.getElementById('direction-label'),
-  statusDot:  document.getElementById('status-dot'),
-  statusText: document.getElementById('status-text'),
-  updated:    document.getElementById('updated'),
-  error:      document.getElementById('error'),
-  banner:     document.getElementById('leave-banner'),
-  bannerText: document.getElementById('leave-banner-text'),
-  arrivals:   document.getElementById('arrivals-body'),
-  weather:    document.getElementById('weather-body'),
-  etaBody:    document.getElementById('eta-body'),
+  line:            document.getElementById('line'),
+  direction:       document.getElementById('direction-label'),
+  statusDot:       document.getElementById('status-dot'),
+  statusText:      document.getElementById('status-text'),
+  updated:         document.getElementById('updated'),
+  error:           document.getElementById('error'),
+  banner:          document.getElementById('leave-banner'),
+  bannerText:      document.getElementById('leave-banner-text'),
+  arrivals:        document.getElementById('arrivals-body'),
+  arrivalsHeader:  document.getElementById('arrivals-header'),
+  etaBody:         document.getElementById('eta-body'),
+  etaHeader:       document.getElementById('eta-header'),
+  routeBadge:      document.getElementById('route-badge'),
+  routeSwitch:     document.getElementById('route-switch'),
+  quickLink:       document.getElementById('quick-link'),
 };
 
 function setStatus(state, text) {
@@ -115,23 +98,43 @@ function paxLabel(v) {
   return null;
 }
 
-// ---- Manhattan ETA box ----
-function renderManhattanEta(vehicles, manhattanStopName) {
+// ---- Route switch ----
+function applyRouteSwitchUI() {
+  els.routeSwitch.querySelectorAll('.route-btn').forEach((btn) => {
+    const active = btn.dataset.route === currentRoute;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+}
+els.routeSwitch.addEventListener('click', (e) => {
+  const btn = e.target.closest('.route-btn');
+  if (!btn || btn.dataset.route === currentRoute) return;
+  currentRoute = btn.dataset.route;
+  localStorage.setItem(ROUTE_KEY, currentRoute);
+  applyRouteSwitchUI();
+  setStatus('', 'Connecting…');
+  els.line.innerHTML = '';
+  tick();
+});
+applyRouteSwitchUI();
+
+// ---- Destination ETA box ----
+function renderDestEta(vehicles, etaDestStopName) {
   const relevant = vehicles
-    .filter((v) => v.etaManhattan != null && v.etaManhattan >= -5)
-    .sort((a, b) => a.etaManhattan - b.etaManhattan)
+    .filter((v) => v.etaDest != null && v.etaDest >= -5)
+    .sort((a, b) => a.etaDest - b.etaDest)
     .slice(0, 3);
 
   if (!relevant.length) {
     els.etaBody.innerHTML =
-      `<div class="no-eta">No buses en route to Manhattan right now.</div>` +
-      `<div class="eta-dest">${esc(manhattanStopName || 'Church St / Liberty St')}</div>`;
+      `<div class="no-eta">No buses en route right now.</div>` +
+      `<div class="eta-dest">${esc(etaDestStopName || '')}</div>`;
     return;
   }
 
   els.etaBody.innerHTML =
     relevant.map((v) => {
-      const mins = Math.max(0, v.etaManhattan);
+      const mins = Math.max(0, v.etaDest);
       const minsLabel = mins === 0 ? 'now' : `${mins} min`;
       const busLoc = v.atStop
         ? `at ${esc(v.nextStopName)}`
@@ -141,38 +144,11 @@ function renderManhattanEta(vehicles, manhattanStopName) {
         <div class="eta-label">${busLoc}</div>
       </div>`;
     }).join('') +
-    `<div class="eta-dest">${esc(manhattanStopName || 'Church St / Liberty St')}</div>`;
+    `<div class="eta-dest">${esc(etaDestStopName || '')}</div>`;
 }
-
-// ---- Weather (Open-Meteo, no key needed) ----
-async function fetchWeather() {
-  try {
-    const url = 'https://api.open-meteo.com/v1/forecast' +
-      '?latitude=40.635&longitude=-74.030' +
-      '&current=temperature_2m,weathercode,windspeed_10m,precipitation' +
-      '&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=America/New_York';
-    const res  = await fetch(url);
-    const data = await res.json();
-    const cur  = data.current;
-    const wx   = WX_CODES[cur.weathercode] || { label: 'Unknown', sym: '?' };
-
-    const tempRound = Math.round(cur.temperature_2m);
-    const wind      = Math.round(cur.windspeed_10m);
-    const precip    = cur.precipitation > 0 ? ` · ${cur.precipitation.toFixed(1)}" precip` : '';
-
-    els.weather.innerHTML =
-      `<div class="wx-temp">${wx.sym} ${tempRound}&deg;F</div>` +
-      `<div class="wx-desc">${wx.label}</div>` +
-      `<div class="wx-row">Wind ${wind} mph${precip}</div>`;
-  } catch {
-    els.weather.innerHTML = '<div class="cb-loading">Weather unavailable</div>';
-  }
-}
-fetchWeather();
-setInterval(fetchWeather, 5 * 60 * 1000); // refresh every 5 min
 
 // ---- Arrivals box ----
-function renderArrivals(arrivals) {
+function renderArrivals(arrivals, primaryStopLabel) {
   if (!arrivals || arrivals.length === 0) {
     els.arrivals.innerHTML =
       '<div class="no-arrivals">No upcoming buses found.<br>Check back during service hours.</div>';
@@ -190,7 +166,7 @@ function renderArrivals(arrivals) {
         : '';
     return `<div class="arrival-row">
       ${minsHtml}
-      <div class="arrival-label">to 72 St<br>${sub}</div>
+      <div class="arrival-label">to ${esc(primaryStopLabel || 'stop')}<br>${sub}</div>
     </div>`;
   }).join('');
 }
@@ -198,11 +174,23 @@ function renderArrivals(arrivals) {
 // ---- Main route render ----
 function render(data) {
   els.direction.textContent = data.direction.label;
+  els.routeBadge.textContent = data.route;
   clearError();
-  renderArrivals(data.arrivals);
-  renderManhattanEta(data.vehicles, data.manhattanStopName);
+
+  const arrivalsLabel = (data.arrivalsBoxLabel || 'ARRIVALS');
+  els.arrivalsHeader.textContent = arrivalsLabel;
+  els.etaHeader.textContent = data.etaBoxLabel || 'ETA';
+  renderArrivals(data.arrivals, arrivalsLabel.replace(/ ARRIVALS$/i, ''));
+  renderDestEta(data.vehicles, data.etaDestStopName);
+
+  const thisRoute = (data.routes || []).find((r) => r.id === data.route);
+  if (thisRoute) {
+    els.quickLink.href = `https://bustime.mta.info/m/?q=${encodeURIComponent(thisRoute.busTimeQuery)}`;
+    els.quickLink.textContent = `${thisRoute.label} on MTA Bus Time`;
+  }
 
   const { myStopId, altStopId, alertStopId } = data;
+  const boardingZoneIds = new Set(data.boardingZoneIds || []);
   const stopIndexById = {};
   data.stops.forEach((s, i) => (stopIndexById[s.id] = i));
   const alertIdx  = alertStopId ? (stopIndexById[alertStopId] ?? -1) : -1;
@@ -217,7 +205,7 @@ function render(data) {
     furthestPassed = Math.max(furthestPassed, v.approachingIndex - 1);
   }
 
-  // Leave-now banner
+  // Leave-now banner (only meaningful on routes with a fixed myStopId, e.g. X27)
   const alertTriggered = data.vehicles.some((v) =>
     v.approachingIndex != null && alertIdx >= 0 &&
     v.approachingIndex >= alertIdx && v.approachingIndex <= myIdx
@@ -230,8 +218,8 @@ function render(data) {
   if (showBanner) {
     els.banner.classList.remove('hidden');
     els.bannerText.textContent = nearestEtaMy != null && nearestEtaMy <= SOON_MINS
-      ? `Bus arriving at 72 St in ${Math.max(0, nearestEtaMy)} min — head to the stop!`
-      : 'Bus at 88 St — time to leave!';
+      ? `Bus arriving in ${Math.max(0, nearestEtaMy)} min — head to the stop!`
+      : 'Bus approaching — time to leave!';
   } else {
     els.banner.classList.add('hidden');
   }
@@ -243,7 +231,7 @@ function render(data) {
     return;
   }
 
-  // Hot-zone overlay: dotted box spanning alert stop → alt stop
+  // Hot-zone overlay: dotted box spanning alert stop → alt stop (X27)
   if (alertIdx >= 0 && altIdx >= alertIdx) {
     const zone = document.createElement('div');
     zone.className = 'hot-zone';
@@ -252,14 +240,44 @@ function render(data) {
     els.line.appendChild(zone);
   }
 
+  // Boarding-zone overlay: stretch of stops where you can catch the bus (X37)
+  if (boardingZoneIds.size) {
+    const idxs = [...boardingZoneIds].map((id) => stopIndexById[id]).filter((i) => i != null).sort((a, b) => a - b);
+    if (idxs.length) {
+      const zone = document.createElement('div');
+      zone.className = 'boarding-zone';
+      zone.style.top    = `${idxs[0] * ROW_H}px`;
+      zone.style.height = `${(idxs[idxs.length - 1] - idxs[0] + 1) * ROW_H}px`;
+      els.line.appendChild(zone);
+
+      const tag = document.createElement('div');
+      tag.className = 'boarding-zone-label';
+      tag.style.top = `${idxs[0] * ROW_H}px`;
+      tag.textContent = 'BOARD HERE';
+      els.line.appendChild(tag);
+    }
+  }
+
+  let prevBorough = null;
   data.stops.forEach((stop, i) => {
+    // Borough divider between Brooklyn <-> Manhattan stops
+    if (stop.borough && stop.borough !== prevBorough) {
+      const divider = document.createElement('div');
+      divider.className = 'borough-divider';
+      divider.style.top = `${i * ROW_H}px`;
+      divider.innerHTML = `<span>${esc(stop.borough.toUpperCase())}</span>`;
+      els.line.appendChild(divider);
+      prevBorough = stop.borough;
+    }
+
     const row = document.createElement('div');
     row.className = 'stop';
-    if (i <= furthestPassed)       row.classList.add('passed');
-    if (stop.id === myStopId)      row.classList.add('my-stop');
-    if (stop.id === altStopId)     row.classList.add('alt-stop');
-    if (stop.id === alertStopId)   row.classList.add('alert-stop');
-    if (busAtIndex.has(i))         row.classList.add('bus-here');
+    if (i <= furthestPassed)         row.classList.add('passed');
+    if (stop.id === myStopId)        row.classList.add('my-stop');
+    if (stop.id === altStopId)       row.classList.add('alt-stop');
+    if (stop.id === alertStopId)     row.classList.add('alert-stop');
+    if (boardingZoneIds.has(stop.id))row.classList.add('boarding-stop');
+    if (busAtIndex.has(i))           row.classList.add('bus-here');
 
     const dot  = document.createElement('div');
     dot.className = 'dot';
@@ -352,7 +370,7 @@ function render(data) {
 // ---- Polling ----
 async function tick() {
   try {
-    const res  = await fetch('/api/data');
+    const res  = await fetch(`/api/data?route=${encodeURIComponent(currentRoute)}`);
     const data = await res.json();
     if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
     render(data);

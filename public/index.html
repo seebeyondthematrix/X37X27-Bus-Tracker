@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>X27 Bus Tracker</title>
+  <title>Bus Tracker</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
 
   <header class="topbar">
-    <div class="route-badge">X27</div>
+    <div class="route-badge" id="route-badge">X27</div>
     <div class="title-block">
       <h1>Bus Tracker</h1>
       <div id="direction-label" class="subtitle">Loading&hellip;</div>
@@ -19,6 +19,11 @@
       <span id="status-text">Connecting&hellip;</span>
     </div>
   </header>
+
+  <div class="route-switch" id="route-switch" role="tablist" aria-label="Choose route">
+    <button class="route-btn" data-route="X27" role="tab" aria-selected="true">X27</button>
+    <button class="route-btn" data-route="X37" role="tab" aria-selected="false">X37</button>
+  </div>
 
   <div id="leave-banner" class="leave-banner hidden">
     <div class="banner-icon">!</div>
@@ -30,37 +35,30 @@
     <!-- ---- Street column ---- -->
     <div class="street-col">
       <div id="error" class="error hidden"></div>
-      <div id="line" class="line" aria-label="X27 stops"></div>
+      <div id="line" class="line" aria-label="Stops"></div>
     </div>
 
     <!-- ---- Call-box sidebar ---- -->
     <aside class="sidebar" aria-label="Info panels">
 
       <div class="call-box" id="box-arrivals">
-        <div class="cb-header">72 ST ARRIVALS</div>
+        <div class="cb-header" id="arrivals-header">ARRIVALS</div>
         <div class="cb-body" id="arrivals-body">
           <div class="cb-loading">Loading&hellip;</div>
         </div>
       </div>
 
       <div class="call-box" id="box-eta">
-        <div class="cb-header">TO LOWER MANHATTAN</div>
+        <div class="cb-header" id="eta-header">ETA</div>
         <div class="cb-body" id="eta-body">
           <div class="cb-loading">Waiting&hellip;</div>
         </div>
       </div>
 
-      <div class="call-box" id="box-weather">
-        <div class="cb-header">BAY RIDGE WEATHER</div>
-        <div class="cb-body" id="weather-body">
-          <div class="cb-loading">Loading&hellip;</div>
-        </div>
-      </div>
-
-      <div class="call-box" id="box-links">
+      <div class="call-box call-box-wide" id="box-links">
         <div class="cb-header">LINK</div>
         <div class="cb-body">
-          <a class="quick-link" href="https://bustime.mta.info/m/?q=X27" target="_blank" rel="noopener">X27 on MTA Bus Time</a>
+          <a class="quick-link" id="quick-link" href="https://bustime.mta.info/m/?q=X27" target="_blank" rel="noopener">X27 on MTA Bus Time</a>
         </div>
       </div>
 

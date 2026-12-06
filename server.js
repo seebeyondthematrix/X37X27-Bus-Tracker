@@ -8,15 +8,55 @@ const { URL } = require('url');
 
 const PORT       = process.env.PORT || 3000;
 const API_KEY    = process.env.MTA_API_KEY;
-const ROUTE_ID   = 'MTA NYCT_X27';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-const MY_STOP_ID        = 'MTA_307961'; // Shore Rd / 72 St       — primary boarding stop
-const MY_STOP_CODE      = '307961';     // numeric code for stop-monitoring endpoint
-const ALT_STOP_ID       = 'MTA_300073'; // Bay Ridge Av / Colonial Rd — alt boarding stop
-const ALERT_STOP_ID     = 'MTA_307958'; // Shore Rd / 88 St       — "leave now" trigger
-const LAST_STOP_ID      = 'MTA_307078'; // 3 Av / Senator St      — nothing shown past here
-const MANHATTAN_STOP_ID = 'MTA_400071'; // Church St / Liberty St — 3rd Manhattan stop
+// ---------------------------------------------------------------------------
+// Route configuration
+//
+// Both routes run Bay Ridge <-> Manhattan. Direction ids come straight from
+// MTA's stopGroupings for each route, so they aren't necessarily the same
+// between X27 and X37 — each route config says which direction id is its
+// "default" (the one shown when you pick that route).
+// ---------------------------------------------------------------------------
+const ROUTES = {
+  X27: {
+    id:               'MTA NYCT_X27',
+    label:            'X27',
+    defaultDirection: '0', // "MIDTOWN 57 ST via CHURCH via MADISON" — Manhattan-bound
+    myStopId:         'MTA_307961', // Shore Rd/72 St — primary boarding stop
+    altStopId:        'MTA_300073', // Bay Ridge Av/Colonial Rd — alt boarding stop
+    alertStopId:      'MTA_307958', // Shore Rd/88 St — "leave now" trigger
+    boardingZoneIds:  [],
+    primaryStopId:    'MTA_307961', // stop monitored for the "arrivals" box
+    primaryStopLabel: '72 ST',
+    etaBoxLabel:      'TO LOWER MANHATTAN',
+    etaDestStopId:    'MTA_400071', // Church St/Liberty St
+    etaDestStopName:  'Church St / Liberty St',
+    busTimeQuery:     'X27',
+  },
+  X37: {
+    id:               'MTA NYCT_X37',
+    label:            'X37',
+    defaultDirection: '1', // "BAY RIDGE SHORE RD via 23 ST via FDR DR" — towards the Ridge
+    myStopId:         null,
+    altStopId:        null,
+    alertStopId:      null,
+    // The four E 23 St stops — rider boards somewhere in this stretch, not one fixed door.
+    boardingZoneIds: ['MTA_404942', 'MTA_402132', 'MTA_402134', 'MTA_405507'],
+    primaryStopId:    'MTA_402134', // E 23 St/3 Av — central stop for live arrivals
+    primaryStopLabel: 'E 23 ST',
+    etaBoxLabel:      'TO BAY RIDGE',
+    etaDestStopId:    'MTA_308089', // Shore Rd/72 St (this direction's pole)
+    etaDestStopName:  'Shore Rd / 72 St',
+    busTimeQuery:     'X37',
+  },
+};
+
+// Manhattan stops sit north of ~40.68 lat; everything south of that on these
+// routes is Brooklyn. Simple and robust across both routes without needing a
+// hand-picked boundary stop id per route.
+const MANHATTAN_LAT_CUTOFF = 40.68;
+function boroughOf(stop) { return stop.lat > MANHATTAN_LAT_CUTOFF ? 'Manhattan' : 'Brooklyn'; }
 
 // ---------------------------------------------------------------------------
 // HTTP helpers
@@ -63,36 +103,33 @@ function minsUntil(iso) {
 // ---------------------------------------------------------------------------
 // MTA data fetchers
 // ---------------------------------------------------------------------------
-async function fetchStopGroups() {
+async function fetchStopGroups(route) {
   const url =
-    `https://bustime.mta.info/api/where/stops-for-route/${encodeURIComponent(ROUTE_ID)}.json` +
+    `https://bustime.mta.info/api/where/stops-for-route/${encodeURIComponent(route.id)}.json` +
     `?key=${encodeURIComponent(API_KEY)}&includePolylines=false&version=2`;
   const json = await getJSON(url);
 
   const stopsById = {};
   for (const s of (json.data?.references?.stops || []))
-    stopsById[s.id] = { id: s.id, name: s.name, lat: s.lat, lon: s.lon };
+    stopsById[s.id] = { id: s.id, name: s.name, lat: s.lat, lon: s.lon, code: s.code };
 
   const groups = [];
   for (const grouping of (json.data?.entry?.stopGroupings || [])) {
     for (const g of (grouping.stopGroups || [])) {
       const label = g.name?.names?.[0] || `Direction ${g.id}`;
-      let stops = (g.stopIds || []).map((id) => stopsById[id]).filter(Boolean);
-      // Truncate at Senator St — don't show Manhattan stops.
-      const cut = stops.findIndex((s) => s.id === LAST_STOP_ID);
-      if (cut >= 0) stops = stops.slice(0, cut + 1);
-      groups.push({ id: String(g.id), label, stops });
+      const stops = (g.stopIds || []).map((id) => stopsById[id]).filter(Boolean);
+      groups.push({ id: String(g.id), label, stops }); // full route, no truncation
     }
   }
-  return groups;
+  return { groups, stopsById };
 }
 
-async function fetchVehicles(directionId) {
+async function fetchVehicles(route, directionId) {
   const url =
     `https://bustime.mta.info/api/siri/vehicle-monitoring.json` +
     `?key=${encodeURIComponent(API_KEY)}&version=2` +
     `&VehicleMonitoringDetailLevel=calls` +
-    `&LineRef=${encodeURIComponent(ROUTE_ID)}` +
+    `&LineRef=${encodeURIComponent(route.id)}` +
     `&DirectionRef=${encodeURIComponent(directionId)}`;
   const json = await getJSON(url);
   const activities = json.Siri?.ServiceDelivery?.VehicleMonitoringDelivery?.[0]?.VehicleActivity || [];
@@ -104,15 +141,15 @@ async function fetchVehicles(directionId) {
     const caps = call.Extensions?.Capacities  || {};
     const loc  = j.VehicleLocation || {};
 
-    let etaMyStop = null, etaAlertStop = null, etaManhattan = null;
+    let etaMyStop = null, etaAlertStop = null, etaDest = null;
     for (const c of (j.OnwardCalls?.OnwardCall || [])) {
-      if (c.StopPointRef === MY_STOP_ID        && etaMyStop    == null) etaMyStop    = minsUntil(c.ExpectedArrivalTime);
-      if (c.StopPointRef === ALERT_STOP_ID     && etaAlertStop == null) etaAlertStop = minsUntil(c.ExpectedArrivalTime);
-      if (c.StopPointRef === MANHATTAN_STOP_ID && etaManhattan == null) etaManhattan = minsUntil(c.ExpectedArrivalTime);
+      if (c.StopPointRef === route.myStopId     && etaMyStop    == null) etaMyStop    = minsUntil(c.ExpectedArrivalTime);
+      if (c.StopPointRef === route.alertStopId  && etaAlertStop == null) etaAlertStop = minsUntil(c.ExpectedArrivalTime);
+      if (c.StopPointRef === route.etaDestStopId && etaDest     == null) etaDest      = minsUntil(c.ExpectedArrivalTime);
     }
-    if (call.StopPointRef === MY_STOP_ID        && etaMyStop    == null) etaMyStop    = minsUntil(call.ExpectedArrivalTime);
-    if (call.StopPointRef === ALERT_STOP_ID     && etaAlertStop == null) etaAlertStop = minsUntil(call.ExpectedArrivalTime);
-    if (call.StopPointRef === MANHATTAN_STOP_ID && etaManhattan == null) etaManhattan = minsUntil(call.ExpectedArrivalTime);
+    if (call.StopPointRef === route.myStopId     && etaMyStop    == null) etaMyStop    = minsUntil(call.ExpectedArrivalTime);
+    if (call.StopPointRef === route.alertStopId  && etaAlertStop == null) etaAlertStop = minsUntil(call.ExpectedArrivalTime);
+    if (call.StopPointRef === route.etaDestStopId && etaDest     == null) etaDest      = minsUntil(call.ExpectedArrivalTime);
 
     return {
       vehicleRef:          j.VehicleRef || '',
@@ -125,7 +162,7 @@ async function fetchVehicles(directionId) {
       expectedArrival:     call.ExpectedArrivalTime || null,
       etaMyStop,
       etaAlertStop,
-      etaManhattan,
+      etaDest,
       passengerCount:    typeof caps.EstimatedPassengerCount    === 'number' ? caps.EstimatedPassengerCount    : null,
       passengerCapacity: typeof caps.EstimatedPassengerCapacity === 'number' ? caps.EstimatedPassengerCapacity : null,
       loadFactor:        caps.EstimatedPassengerLoadFactor || j.Occupancy || null,
@@ -133,13 +170,14 @@ async function fetchVehicles(directionId) {
   });
 }
 
-// Next X27 arrivals at the user's stop (72nd St).
-async function fetchArrivals() {
+// Next arrivals at the route's primary (monitored) stop.
+async function fetchArrivals(route, stopCode) {
+  if (!stopCode) return [];
   const url =
     `https://bustime.mta.info/api/siri/stop-monitoring.json` +
     `?key=${encodeURIComponent(API_KEY)}&version=2` +
-    `&MonitoringRef=${MY_STOP_CODE}` +
-    `&LineRef=${encodeURIComponent(ROUTE_ID)}` +
+    `&MonitoringRef=${encodeURIComponent(stopCode)}` +
+    `&LineRef=${encodeURIComponent(route.id)}` +
     `&MaximumStopVisits=5`;
   const json = await getJSON(url);
   const visits = json.Siri?.ServiceDelivery?.StopMonitoringDelivery?.[0]?.MonitoredStopVisit || [];
@@ -155,9 +193,9 @@ async function fetchArrivals() {
   }).filter((v) => v.expectedArrival != null);
 }
 
-function chooseGroup(groups, requestedId) {
+function chooseGroup(groups, requestedId, route) {
   if (requestedId) return groups.find((g) => g.id === requestedId) || groups[0];
-  return groups.find((g) => g.id === '0') || groups[0]; // direction 0 = Manhattan-bound
+  return groups.find((g) => g.id === route.defaultDirection) || groups[0];
 }
 
 function placeVehicles(vehicles, stops) {
@@ -216,30 +254,42 @@ async function handleData(req, res) {
     return;
   }
   try {
-    const reqId = new URL(req.url, `http://${req.headers.host}`).searchParams.get('dir');
-    const groups = await fetchStopGroups();
-    if (!groups.length) throw new Error('No stops returned for X27.');
-    const group = chooseGroup(groups, reqId);
+    const params    = new URL(req.url, `http://${req.headers.host}`).searchParams;
+    const routeKey  = (params.get('route') || 'X27').toUpperCase();
+    const route     = ROUTES[routeKey] || ROUTES.X27;
+    const reqDirId  = params.get('dir');
+
+    const { groups, stopsById } = await fetchStopGroups(route);
+    if (!groups.length) throw new Error(`No stops returned for ${route.label}.`);
+    const group = chooseGroup(groups, reqDirId, route);
+
+    const primaryStop = route.primaryStopId ? stopsById[route.primaryStopId] : null;
 
     const [vehicles, arrivals] = await Promise.all([
-      fetchVehicles(group.id),
-      fetchArrivals().catch(() => []),
+      fetchVehicles(route, group.id),
+      fetchArrivals(route, primaryStop?.code).catch(() => []),
     ]);
     const placed = placeVehicles(vehicles, group.stops);
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
-      route: 'X27',
-      updatedAt: new Date().toISOString(),
-      direction: { id: group.id, label: group.label },
-      directions: groups.map((g) => ({ id: g.id, label: g.label })),
-      stops: group.stops.map((s) => ({ id: s.id, name: s.name })),
-      vehicles: placed,
+      route:       route.label,
+      updatedAt:   new Date().toISOString(),
+      direction:   { id: group.id, label: group.label },
+      directions:  groups.map((g) => ({ id: g.id, label: g.label })),
+      stops:       group.stops.map((s) => ({ id: s.id, name: s.name, borough: boroughOf(s) })),
+      vehicles:    placed,
       arrivals,
-      myStopId:          MY_STOP_ID,
-      altStopId:         ALT_STOP_ID,
-      alertStopId:       ALERT_STOP_ID,
-      manhattanStopName: 'Church St / Liberty St',
+      myStopId:         route.myStopId,
+      altStopId:        route.altStopId,
+      alertStopId:      route.alertStopId,
+      boardingZoneIds:  route.boardingZoneIds || [],
+      arrivalsBoxLabel: `${route.primaryStopLabel} ARRIVALS`,
+      etaBoxLabel:      route.etaBoxLabel,
+      etaDestStopName:  route.etaDestStopName,
+      routes: Object.keys(ROUTES).map((k) => ({
+        id: k, label: ROUTES[k].label, busTimeQuery: ROUTES[k].busTimeQuery,
+      })),
     }));
   } catch (e) {
     res.writeHead(502, { 'Content-Type': 'application/json' });
@@ -254,6 +304,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`X27 Bus Tracker → http://localhost:${PORT}`);
+  console.log(`Bus Tracker → http://localhost:${PORT}`);
   if (!API_KEY) console.log('  WARNING: MTA_API_KEY not set.\n');
 });
