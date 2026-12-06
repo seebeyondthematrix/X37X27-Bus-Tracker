@@ -57,6 +57,7 @@ const els = {
   arrivalsHeader:  document.getElementById('arrivals-header'),
   etaBody:         document.getElementById('eta-body'),
   etaHeader:       document.getElementById('eta-header'),
+  alertsBody:      document.getElementById('alerts-body'),
   routeBadge:      document.getElementById('route-badge'),
   routeSwitch:     document.getElementById('route-switch'),
   dirSwitch:       document.getElementById('dir-switch'),
@@ -204,6 +205,19 @@ function renderArrivals(arrivals, primaryStopLabel) {
   }).join('');
 }
 
+// ---- Service alerts box ----
+function renderAlerts(alerts) {
+  if (!alerts || alerts.length === 0) {
+    els.alertsBody.innerHTML = '<div class="no-alerts">No active service alerts.</div>';
+    return;
+  }
+  els.alertsBody.innerHTML = alerts.map((a) => `
+    <div class="alert-item">
+      <div class="alert-summary">${esc(a.summary)}</div>
+    </div>
+  `).join('');
+}
+
 // ---- Main route render ----
 function render(data) {
   els.direction.textContent = data.direction.label;
@@ -217,6 +231,7 @@ function render(data) {
   els.etaHeader.textContent = data.etaBoxLabel || 'ETA';
   renderArrivals(data.arrivals, arrivalsLabel.replace(/ ARRIVALS$/i, ''));
   renderDestEta(data.vehicles, data.etaDestStopName);
+  renderAlerts(data.alerts);
 
   // Route color ties the badge, the active toggle, and the bus icons
   // together so which route (and which bus belongs to it) is unambiguous.

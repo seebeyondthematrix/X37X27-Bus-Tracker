@@ -430,6 +430,25 @@ body {
 .arrival-label { font-size: 10px; color: var(--muted); line-height: 1.3; min-width: 0; }
 .no-arrivals   { font-size: 11px; color: var(--muted); line-height: 1.4; }
 
+/* Service alerts */
+.alert-item {
+  display: flex; align-items: flex-start; gap: 7px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.alert-item:last-child { border-bottom: none; }
+.alert-item::before {
+  content: "!";
+  flex-shrink: 0;
+  width: 15px; height: 15px; margin-top: 1px;
+  border-radius: 50%;
+  background: var(--alert); color: #fff;
+  font-size: 10px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.alert-summary { font-size: 11px; color: var(--text); line-height: 1.4; }
+.no-alerts     { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
 /* Quick Links */
 .quick-link {
   display: block;

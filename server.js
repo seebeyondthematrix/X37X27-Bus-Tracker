@@ -169,6 +169,38 @@ async function fetchStopGroups(route) {
   return { groups, stopsById };
 }
 
+// Strip MTA's rich-text HTML (links, <p>/<strong> markup) down to plain
+// text — we never render alert content as HTML.
+function stripHtml(html) {
+  return String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Service alerts ride along in the same vehicle-monitoring response (SIRI's
+// SituationExchangeDelivery), keyed to whichever route/vehicles are
+// currently active — no separate endpoint call needed.
+function extractAlerts(json, routeId) {
+  const deliveries = json.Siri?.ServiceDelivery?.SituationExchangeDelivery || [];
+  const seen = new Map();
+  for (const delivery of deliveries) {
+    for (const el of (delivery.Situations?.PtSituationElement || [])) {
+      const affected = el.Affects?.VehicleJourneys?.AffectedVehicleJourney || [];
+      if (!affected.some((a) => a.LineRef === routeId)) continue;
+      const id = el.SituationNumber || el.Summary?.[0];
+      if (!id || seen.has(id)) continue;
+      seen.set(id, {
+        id,
+        summary:     el.Summary?.[0] || stripHtml(el.Description?.[0]).slice(0, 140),
+        description: stripHtml(el.Description?.[0]),
+      });
+    }
+  }
+  return [...seen.values()];
+}
+
 async function fetchVehicles(route, directionId, view) {
   const url =
     `https://bustime.mta.info/api/siri/vehicle-monitoring.json` +
@@ -178,8 +210,9 @@ async function fetchVehicles(route, directionId, view) {
     `&DirectionRef=${encodeURIComponent(directionId)}`;
   const json = await getJSON(url);
   const activities = json.Siri?.ServiceDelivery?.VehicleMonitoringDelivery?.[0]?.VehicleActivity || [];
+  const alerts = extractAlerts(json, route.id);
 
-  return activities.map((a) => {
+  const vehicles = activities.map((a) => {
     const j    = a.MonitoredVehicleJourney || {};
     const call = j.MonitoredCall || {};
     const dist = call.Extensions?.Distances   || {};
@@ -213,6 +246,8 @@ async function fetchVehicles(route, directionId, view) {
       loadFactor:        caps.EstimatedPassengerLoadFactor || j.Occupancy || null,
     };
   });
+
+  return { vehicles, alerts };
 }
 
 // Next arrivals at the view's primary (monitored) stop.
@@ -329,7 +364,7 @@ async function handleData(req, res) {
 
     const primaryStop = view.arrivalsStopId ? stopsById[view.arrivalsStopId] : displayedStops[0];
 
-    const [vehicles, arrivals] = await Promise.all([
+    const [{ vehicles, alerts }, arrivals] = await Promise.all([
       fetchVehicles(route, group.id, view),
       fetchArrivals(route, primaryStop?.code).catch(() => []),
     ]);
@@ -344,6 +379,7 @@ async function handleData(req, res) {
       stops:       displayedStops.map((s) => ({ id: s.id, name: s.name })),
       vehicles:    placed,
       arrivals,
+      alerts,
       myStopId:         view.myStopId,
       altStopId:        view.altStopId,
       alertStopId:      view.alertStopId,
