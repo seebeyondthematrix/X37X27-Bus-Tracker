@@ -23,7 +23,6 @@
 
   --my-stop:    #ffd23f;
   --alert:      #ff7c3a;
-  --board:      #3ad2a0;
   --passed-dot: #2d5c40;
 }
 
@@ -91,7 +90,11 @@ body {
 }
 .route-btn:hover { color: var(--text); }
 .route-btn.active {
-  background: var(--accent); border-color: var(--accent); color: #fff;
+  /* each route button carries its own --btn-color (set in JS from the API's
+     per-route color) so the active pill always matches that route's bus icons */
+  background: var(--btn-color, var(--accent));
+  border-color: var(--btn-color, var(--accent));
+  color: #fff;
 }
 
 /* ---- leave-now banner ---- */
@@ -242,10 +245,6 @@ body {
   background: var(--alert);
   animation: alertPulse .9s ease-in-out infinite;
 }
-.stop.boarding-stop .dot {
-  border-color: var(--board);
-  box-shadow: 0 0 0 3px rgba(58,210,160,.18);
-}
 @keyframes alertPulse {
   0%,100% { box-shadow: 0 0 0 4px rgba(255,124,58,.2); }
   50%     { box-shadow: 0 0 0 10px rgba(255,124,58,0); }
@@ -281,51 +280,6 @@ body {
   background: rgba(255,210,63,.018);
   z-index: 1;
   pointer-events: none;
-}
-
-/* Boarding zone: where you can catch the bus (X37, ~23 St) */
-.boarding-zone {
-  position: absolute;
-  left: 2px; right: 2px;
-  border: 1px dashed rgba(58,210,160,.3);
-  border-radius: 10px;
-  background: rgba(58,210,160,.035);
-  z-index: 1;
-  pointer-events: none;
-}
-.boarding-zone-label {
-  position: absolute;
-  right: 0;
-  transform: translateY(-50%);
-  font-size: 9px; font-weight: 800; letter-spacing: .6px;
-  color: var(--board);
-  background: rgba(58,210,160,.12);
-  border: 1px solid rgba(58,210,160,.35);
-  padding: 2px 6px; border-radius: 4px;
-  z-index: 6;
-  pointer-events: none;
-}
-
-/* Borough divider row, inserted between Brooklyn <-> Manhattan stops */
-.borough-divider {
-  position: absolute;
-  left: 0; right: 0;
-  height: 0;
-  z-index: 4;
-}
-.borough-divider span {
-  position: absolute;
-  top: -8px; left: var(--info-ml);
-  font-size: 9px; font-weight: 800; letter-spacing: 1.2px;
-  color: var(--muted);
-  background: var(--bg);
-  padding: 2px 6px 2px 0;
-}
-.borough-divider::before {
-  content: "";
-  position: absolute;
-  left: var(--info-ml); right: 0; top: 0;
-  border-top: 1px dashed var(--border);
 }
 
 /* ============================================================

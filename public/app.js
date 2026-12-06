@@ -4,31 +4,37 @@ const ROW_H      = 56;    // must match --row-h
 const REFRESH_MS = 15000;
 const SOON_MINS  = 10;    // minutes threshold for "leave now"
 const ROUTE_KEY  = 'bus-tracker-route';
-const DIR_KEY    = 'bus-tracker-dir';
 
-let currentRoute = (localStorage.getItem(ROUTE_KEY) || 'X27').toUpperCase();
-if (currentRoute !== 'X27' && currentRoute !== 'X37') currentRoute = 'X27';
+let currentRoute = (localStorage.getItem(ROUTE_KEY) || 'X37').toUpperCase();
+if (currentRoute !== 'X27' && currentRoute !== 'X37') currentRoute = 'X37';
 
-// null = "use this route's own default direction"; once the user picks a
-// direction explicitly, it applies across both routes until changed again.
-let currentDirMode = localStorage.getItem(DIR_KEY) || null;
-if (currentDirMode !== 'manhattan' && currentDirMode !== 'bayridge') currentDirMode = null;
+// Default direction follows the commute clock: Manhattan-bound in the
+// morning (before 3 PM), Bay Ridge-bound after. This is a *default*, not a
+// saved preference — it isn't persisted, so picking a direction only holds
+// for this visit, and a fresh load always recomputes from the clock.
+function timeBasedDirMode() {
+  return new Date().getHours() < 15 ? 'manhattan' : 'bayridge';
+}
+let currentDirMode = timeBasedDirMode();
 
-// Top-down SVG bus, front (windshield) at BOTTOM (bus travels downward on screen).
-function busSvg() {
+// Top-down SVG bus, front (windshield) at BOTTOM (bus travels downward on
+// screen). Colored per route and labeled with its route number so two
+// routes' buses are never mistaken for each other.
+function busSvg(color, routeDigits) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 29" width="17" height="29">
     <!-- body -->
-    <rect x="1" y="1" width="15" height="27" rx="3" fill="#1450c8"/>
+    <rect x="1" y="1" width="15" height="27" rx="3" fill="${color}"/>
     <!-- rear window (top) -->
     <rect x="3" y="2.5" width="11" height="4.5" rx="1.2" fill="#5a9ce0" opacity=".85"/>
     <!-- left side windows -->
     <rect x="1.2" y="8.5"  width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
     <rect x="1.2" y="13.3" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
-    <rect x="1.2" y="18.1" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
+    <!-- route number, large and centered -->
+    <text x="8.5" y="17.3" text-anchor="middle" font-size="5.6" font-weight="800"
+      font-family="-apple-system,Helvetica,Arial,sans-serif" fill="#fff">${esc(routeDigits)}</text>
     <!-- right side windows -->
     <rect x="12.8" y="8.5"  width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
     <rect x="12.8" y="13.3" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
-    <rect x="12.8" y="18.1" width="3" height="3.4" rx=".8" fill="#5a9ce0" opacity=".75"/>
     <!-- front windshield (bottom) -->
     <rect x="3" y="22.5" width="11" height="5.3" rx="1.5" fill="#5a9ce0" opacity=".9"/>
     <!-- headlights -->
@@ -136,8 +142,9 @@ function applyDirSwitchUI(mode) {
 els.dirSwitch.addEventListener('click', (e) => {
   const btn = e.target.closest('.route-btn');
   if (!btn) return;
+  // Not persisted on purpose — this overrides the clock-based default only
+  // for the current visit; reloading goes back to the time-based default.
   currentDirMode = btn.dataset.dir;
-  localStorage.setItem(DIR_KEY, currentDirMode);
   applyDirSwitchUI(currentDirMode);
   setStatus('', 'Connecting…');
   els.line.innerHTML = '';
@@ -210,14 +217,23 @@ function render(data) {
   renderArrivals(data.arrivals, arrivalsLabel.replace(/ ARRIVALS$/i, ''));
   renderDestEta(data.vehicles, data.etaDestStopName);
 
+  // Route color ties the badge, the active toggle, and the bus icons
+  // together so which route (and which bus belongs to it) is unambiguous.
   const thisRoute = (data.routes || []).find((r) => r.id === data.route);
+  const routeColor = thisRoute?.color || '#1450c8';
+  const routeDigits = data.route.replace(/^X/i, '');
+  els.routeBadge.style.background = routeColor;
+  (data.routes || []).forEach((r) => {
+    const btn = els.routeSwitch.querySelector(`[data-route="${r.id}"]`);
+    if (btn) btn.style.setProperty('--btn-color', r.color);
+  });
   if (thisRoute) {
     els.quickLink.href = `https://bustime.mta.info/m/?q=${encodeURIComponent(thisRoute.busTimeQuery)}`;
     els.quickLink.textContent = `${thisRoute.label} on MTA Bus Time`;
   }
 
   const { myStopId, altStopId, alertStopId } = data;
-  const boardingZoneIds = new Set(data.boardingZoneIds || []);
+  const myStopTag = data.myStopTag || 'MY STOP';
   const stopIndexById = {};
   data.stops.forEach((s, i) => (stopIndexById[s.id] = i));
   const alertIdx  = alertStopId ? (stopIndexById[alertStopId] ?? -1) : -1;
@@ -267,43 +283,13 @@ function render(data) {
     els.line.appendChild(zone);
   }
 
-  // Boarding-zone overlay: stretch of stops where you can catch the bus (X37)
-  if (boardingZoneIds.size) {
-    const idxs = [...boardingZoneIds].map((id) => stopIndexById[id]).filter((i) => i != null).sort((a, b) => a - b);
-    if (idxs.length) {
-      const zone = document.createElement('div');
-      zone.className = 'boarding-zone';
-      zone.style.top    = `${idxs[0] * ROW_H}px`;
-      zone.style.height = `${(idxs[idxs.length - 1] - idxs[0] + 1) * ROW_H}px`;
-      els.line.appendChild(zone);
-
-      const tag = document.createElement('div');
-      tag.className = 'boarding-zone-label';
-      tag.style.top = `${idxs[0] * ROW_H}px`;
-      tag.textContent = 'BOARD HERE';
-      els.line.appendChild(tag);
-    }
-  }
-
-  let prevBorough = null;
   data.stops.forEach((stop, i) => {
-    // Borough divider between Brooklyn <-> Manhattan stops
-    if (stop.borough && stop.borough !== prevBorough) {
-      const divider = document.createElement('div');
-      divider.className = 'borough-divider';
-      divider.style.top = `${i * ROW_H}px`;
-      divider.innerHTML = `<span>${esc(stop.borough.toUpperCase())}</span>`;
-      els.line.appendChild(divider);
-      prevBorough = stop.borough;
-    }
-
     const row = document.createElement('div');
     row.className = 'stop';
     if (i <= furthestPassed)         row.classList.add('passed');
     if (stop.id === myStopId)        row.classList.add('my-stop');
     if (stop.id === altStopId)       row.classList.add('alt-stop');
     if (stop.id === alertStopId)     row.classList.add('alert-stop');
-    if (boardingZoneIds.has(stop.id))row.classList.add('boarding-stop');
     if (busAtIndex.has(i))           row.classList.add('bus-here');
 
     const dot  = document.createElement('div');
@@ -318,7 +304,7 @@ function render(data) {
     if (stop.id === myStopId) {
       const tag = document.createElement('span');
       tag.className = 'stop-tag tag-my-stop';
-      tag.textContent = 'MY STOP';
+      tag.textContent = myStopTag;
       nameRow.appendChild(tag);
     } else if (stop.id === altStopId) {
       const tag = document.createElement('span');
@@ -359,9 +345,9 @@ function render(data) {
     bus.className = 'bus';
     bus.style.top = `${y}px`;
 
-    // SVG icon
+    // SVG icon — colored and numbered per route so X27/X37 are never confused
     const iconWrap = document.createElement('div');
-    iconWrap.innerHTML = busSvg();
+    iconWrap.innerHTML = busSvg(routeColor, routeDigits);
 
     // Passenger bubble
     const bubble = document.createElement('div');
