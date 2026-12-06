@@ -58,7 +58,7 @@ const ROUTES = {
   X37: {
     id:           'MTA NYCT_X37',
     label:        'X37',
-    color:        '#8b3fd4', // purple bus icon — visually distinct from X27's blue
+    color:        '#1f9d5c', // dark green bus icon — visually distinct from X27's blue
     busTimeQuery: 'X37',
     brooklynView: {
       // Identical to X27 — same physical Brooklyn stops/poles.

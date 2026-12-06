@@ -40,13 +40,28 @@ body[data-route="X27"] {
   --road-edge:  #2a3f78;
 }
 body[data-route="X37"] {
-  --bg:             #170b28;
-  --bg-translucent: rgba(23,11,40,.96);
-  --panel:      #201038;
-  --panel2:     #2b1754;
-  --border:     #432a70;
-  --road-bg:    #24123e;
-  --road-edge:  #3f2566;
+  --bg:             #081f13;
+  --bg-translucent: rgba(8,31,19,.96);
+  --panel:      #0d2e1c;
+  --panel2:     #123f27;
+  --border:     #1b5c38;
+  --road-bg:    #0f3321;
+  --road-edge:  #1d6b40;
+}
+
+/* Direction toggle — its own colors, independent of route, so Manhattan
+   bound vs. Bay Ridge bound reads at a glance no matter which route/theme
+   is active: amber for inbound (toward Manhattan), rose for outbound
+   (toward Bay Ridge). */
+:root {
+  --dir-manhattan: #e0a83c;
+  --dir-bayridge:  #e0507a;
+}
+#dir-switch .route-btn[data-dir="manhattan"].active {
+  background: var(--dir-manhattan); border-color: var(--dir-manhattan);
+}
+#dir-switch .route-btn[data-dir="bayridge"].active {
+  background: var(--dir-bayridge); border-color: var(--dir-bayridge);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
