@@ -1,14 +1,15 @@
 /* ============================================================
-   X27 Bus Tracker — street-themed UI
+   Bus Tracker — street-themed UI
    ============================================================ */
 :root {
-  --row-h:      52px;
-  --spine-x:    46px;   /* center of the road */
-  --road-w:     54px;   /* road surface width  */
-  --road-l:     19px;   /* spine-x - road-w/2  */
-  --info-ml:    80px;   /* stop-info margin-left (road-l + road-w + gap) */
+  --row-h:      56px;
+  --spine-x:    34px;   /* center of the road */
+  --road-w:     36px;   /* road surface width  */
+  --road-l:     16px;   /* spine-x - road-w/2  */
+  --info-ml:    60px;   /* stop-info margin-left (road-l + road-w + gap) */
 
-  --bg:         #0d0f13;
+  --bg:             #0d0f13;
+  --bg-translucent: rgba(13,15,19,.96);
   --panel:      #12151c;
   --panel2:     #181c26;
   --border:     #232838;
@@ -26,6 +27,43 @@
   --passed-dot: #2d5c40;
 }
 
+/* Whole-page tint per route — a stronger, impossible-to-miss signal (on
+   top of the badge/buttons/bus icon) for which route is currently shown.
+   Still dark/high-contrast, just blue for X27 and purple for X37. */
+body[data-route="X27"] {
+  --bg:             #0a1226;
+  --bg-translucent: rgba(10,18,38,.96);
+  --panel:      #101b3c;
+  --panel2:     #152458;
+  --border:     #24366e;
+  --road-bg:    #16254a;
+  --road-edge:  #2a3f78;
+}
+body[data-route="X37"] {
+  --bg:             #081f13;
+  --bg-translucent: rgba(8,31,19,.96);
+  --panel:      #0d2e1c;
+  --panel2:     #123f27;
+  --border:     #1b5c38;
+  --road-bg:    #0f3321;
+  --road-edge:  #1d6b40;
+}
+
+/* Direction toggle — its own colors, independent of route, so Manhattan
+   bound vs. Bay Ridge bound reads at a glance no matter which route/theme
+   is active: amber for inbound (toward Manhattan), rose for outbound
+   (toward Bay Ridge). */
+:root {
+  --dir-manhattan: #e0a83c;
+  --dir-bayridge:  #e0507a;
+}
+#dir-switch .route-btn[data-dir="manhattan"].active {
+  background: var(--dir-manhattan); border-color: var(--dir-manhattan);
+}
+#dir-switch .route-btn[data-dir="bayridge"].active {
+  background: var(--dir-bayridge); border-color: var(--dir-bayridge);
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -34,6 +72,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  transition: background-color .3s ease;
 }
 
 /* ---- top bar ---- */
@@ -41,8 +80,9 @@ body {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; gap: 12px;
   padding: 11px 16px;
-  background: rgba(13,15,19,0.96);
+  background: var(--bg-translucent);
   border-bottom: 1px solid var(--border);
+  transition: background-color .3s ease;
   backdrop-filter: blur(10px);
 }
 .route-badge {
@@ -68,6 +108,34 @@ body {
 }
 .status-dot.live  { background: #37d27a; box-shadow: 0 0 6px #37d27a88; }
 .status-dot.error { background: #e5533c; }
+
+/* ---- route switch ---- */
+.route-switch {
+  display: flex; gap: 6px;
+  padding: 10px 16px 0;
+}
+@media (min-width: 680px) {
+  .route-switch { max-width: 960px; margin: 0 auto; padding: 10px 16px 0; }
+}
+.route-btn {
+  flex: 0 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-weight: 700; font-size: 12px; letter-spacing: 0.3px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.route-btn:hover { color: var(--text); }
+.route-btn.active {
+  /* each route button carries its own --btn-color (set in JS from the API's
+     per-route color) so the active pill always matches that route's bus icons */
+  background: var(--btn-color, var(--accent));
+  border-color: var(--btn-color, var(--accent));
+  color: #fff;
+}
 
 /* ---- leave-now banner ---- */
 .leave-banner {
@@ -108,7 +176,7 @@ body {
     padding: 0 16px 40px;
     gap: 20px;
   }
-  .street-col { flex: 0 0 360px; }
+  .street-col { flex: 0 0 300px; }
   .sidebar    { flex: 1; padding-top: 14px; overflow-x: visible; }
 }
 
@@ -150,8 +218,8 @@ body {
   width: 2px;
   background: repeating-linear-gradient(
     to bottom,
-    #d4ab20 0, #d4ab20 10px,
-    transparent 10px, transparent 22px
+    #d4ab20 0, #d4ab20 8px,
+    transparent 8px, transparent 18px
   );
   z-index: 2;
 }
@@ -174,8 +242,8 @@ body {
   height: 6px;
   background: repeating-linear-gradient(
     to right,
-    rgba(255,255,255,.3) 0, rgba(255,255,255,.3) 7px,
-    transparent 7px, transparent 13px
+    rgba(255,255,255,.3) 0, rgba(255,255,255,.3) 5px,
+    transparent 5px, transparent 9px
   );
   z-index: 3;
 }
@@ -185,7 +253,7 @@ body {
   position: absolute;
   left: var(--spine-x);
   top: 50%;
-  width: 12px; height: 12px;
+  width: 11px; height: 11px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--road-bg);
@@ -197,19 +265,19 @@ body {
 .stop.passed .dot       { background: var(--passed-dot); border-color: #3a7050; }
 
 .stop.my-stop .dot {
-  width: 16px; height: 16px;
+  width: 15px; height: 15px;
   background: var(--my-stop);
   border-color: var(--my-stop);
   box-shadow: 0 0 0 4px rgba(255,210,63,.22);
 }
 .stop.alt-stop .dot {
-  width: 16px; height: 16px;
+  width: 15px; height: 15px;
   background: rgba(255,210,63,.55);
   border-color: var(--my-stop);
   box-shadow: 0 0 0 4px rgba(255,210,63,.12);
 }
 .stop.alert-stop .dot {
-  width: 16px; height: 16px;
+  width: 15px; height: 15px;
   border-color: var(--alert);
   box-shadow: 0 0 0 4px rgba(255,124,58,.2);
 }
@@ -232,7 +300,7 @@ body {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .stop.passed .stop-name { color: var(--muted); }
-.stop-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.stop-sub { font-size: 11px; color: var(--muted); margin-top: 2px; min-height: 12px; }
 
 .stop-tag {
   display: inline-block;
@@ -243,7 +311,7 @@ body {
 .tag-alt-stop   { color: var(--my-stop);  background: rgba(255,210,63,.08); border: 1px solid rgba(255,210,63,.28); }
 .tag-alert-stop { color: var(--alert);    background: rgba(255,124,58,.12); border: 1px solid rgba(255,124,58,.35); }
 
-/* Hot zone: dotted box from 88 St → Colonial Bay Ridge Ave */
+/* Hot zone: dotted box from alert stop → alt stop (X27) */
 .hot-zone {
   position: absolute;
   left: 2px; right: 2px;
@@ -259,43 +327,23 @@ body {
    ============================================================ */
 .bus {
   position: absolute;
-  /* centered on the road spine; SVG is 22 px wide */
-  left: calc(var(--spine-x) - 11px);
+  /* centered on the road spine; SVG is 24 px wide. Passenger/capacity info
+     lives in the relevant stop's own sub-line (in normal document flow),
+     not here, so the icon never has to extend sideways and cover a label. */
+  left: calc(var(--spine-x) - 12px);
   transform: translateY(-50%);
   z-index: 8;
-  display: flex;
-  align-items: center;
   transition: top 1.5s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.5));
 }
-.bus svg { display: block; flex-shrink: 0; }
+.bus svg { display: block; }
 
-/* passenger bubble to the right of the road */
-.bus-bubble {
-  margin-left: calc(var(--road-w) / 2 - 11px + 12px);
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 5px 9px;
-  min-width: 76px;
-}
-.bus-pax {
-  font-size: 12px; font-weight: 600; color: var(--text);
-  white-space: nowrap;
-}
-/* capacity bar */
-.pax-bar-wrap {
-  margin-top: 4px;
-  height: 3px;
-  background: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.pax-bar {
-  height: 100%;
-  background: var(--accent-lt);
-  border-radius: 2px;
-  transition: width 1s ease;
+/* A bit larger still on phone-width screens, where the route number is the
+   main way to tell two buses apart at a glance. */
+@media (max-width: 679px) {
+  .bus { left: calc(var(--spine-x) - 14px); }
+  .bus svg { width: 28px; height: 47px; }
 }
 
 .empty {
@@ -307,13 +355,14 @@ body {
    SIDEBAR — call boxes
    ============================================================ */
 
-/* Mobile: 2×2 grid — no horizontal scroll, everything visible */
+/* Mobile: 2 cols, link box spans full width */
 .sidebar {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   padding: 10px 14px 0;
 }
+.call-box-wide { grid-column: 1 / -1; }
 
 /* Desktop: single vertical column to the right of the street */
 @media (min-width: 680px) {
@@ -348,7 +397,7 @@ body {
 .cb-body    { padding: 10px; }
 .cb-loading { font-size: 11px; color: var(--muted); }
 
-/* Manhattan ETA box */
+/* Destination ETA box */
 .eta-row {
   display: flex; align-items: baseline; gap: 5px;
   padding: 4px 0;
@@ -356,11 +405,10 @@ body {
 }
 .eta-row:last-child { border-bottom: none; }
 .eta-mins {
-  font-size: 16px; font-weight: 400;
-  font-variant-numeric: tabular-nums; letter-spacing: -0.3px;
-  min-width: 38px; text-align: right; flex-shrink: 0; white-space: nowrap;
+  font-size: 22px; font-weight: 200;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.5px;
+  min-width: 38px; text-align: right; flex-shrink: 0;
 }
-.eta-paren { font-size: 11px; font-weight: 300; color: var(--muted); }
 .eta-label { font-size: 10px; color: var(--muted); line-height: 1.3; min-width: 0; }
 .eta-dest   { font-size: 10px; color: var(--muted); margin-top: 4px; }
 .no-eta     { font-size: 11px; color: var(--muted); line-height: 1.4; }
@@ -382,13 +430,24 @@ body {
 .arrival-label { font-size: 10px; color: var(--muted); line-height: 1.3; min-width: 0; }
 .no-arrivals   { font-size: 11px; color: var(--muted); line-height: 1.4; }
 
-/* Weather */
-.wx-temp {
-  font-size: 26px; font-weight: 200;
-  letter-spacing: -0.5px;
+/* Service alerts */
+.alert-item {
+  display: flex; align-items: flex-start; gap: 7px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
 }
-.wx-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
-.wx-row  { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.alert-item:last-child { border-bottom: none; }
+.alert-item::before {
+  content: "!";
+  flex-shrink: 0;
+  width: 15px; height: 15px; margin-top: 1px;
+  border-radius: 50%;
+  background: var(--alert); color: #fff;
+  font-size: 10px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.alert-summary { font-size: 11px; color: var(--text); line-height: 1.4; }
+.no-alerts     { font-size: 11px; color: var(--muted); line-height: 1.4; }
 
 /* Quick Links */
 .quick-link {

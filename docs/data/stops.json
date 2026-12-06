@@ -1,0 +1,905 @@
+{
+  "X27": [
+    {
+      "id": "1",
+      "label": "BAY RIDGE SHORE RD via BROADWAY",
+      "stops": [
+        {
+          "id": "MTA_402227",
+          "name": "E 57 ST/MADISON AV",
+          "lat": 40.762524,
+          "lon": -73.972826,
+          "code": "402227"
+        },
+        {
+          "id": "MTA_404179",
+          "name": "5 AV/W 52 ST",
+          "lat": 40.759519,
+          "lon": -73.976567,
+          "code": "404179"
+        },
+        {
+          "id": "MTA_400134",
+          "name": "5 AV/W 44 ST",
+          "lat": 40.7545,
+          "lon": -73.980223,
+          "code": "400134"
+        },
+        {
+          "id": "MTA_404181",
+          "name": "5 AV/W 41 ST",
+          "lat": 40.752469,
+          "lon": -73.981704,
+          "code": "404181"
+        },
+        {
+          "id": "MTA_405049",
+          "name": "5 AV/W 35 ST",
+          "lat": 40.748922,
+          "lon": -73.984296,
+          "code": "405049"
+        },
+        {
+          "id": "MTA_404183",
+          "name": "5 AV/W 30 ST",
+          "lat": 40.745638,
+          "lon": -73.986682,
+          "code": "404183"
+        },
+        {
+          "id": "MTA_404942",
+          "name": "E 23 ST/BROADWAY",
+          "lat": 40.741032,
+          "lon": -73.988625,
+          "code": "404942"
+        },
+        {
+          "id": "MTA_404914",
+          "name": "BROADWAY/E 13 ST",
+          "lat": 40.733779,
+          "lon": -73.991037,
+          "code": "404914"
+        },
+        {
+          "id": "MTA_404184",
+          "name": "BROADWAY/WAVERLY PL",
+          "lat": 40.729526,
+          "lon": -73.993348,
+          "code": "404184"
+        },
+        {
+          "id": "MTA_405277",
+          "name": "BROADWAY/BROOME ST",
+          "lat": 40.721704,
+          "lon": -74.000018,
+          "code": "405277"
+        },
+        {
+          "id": "MTA_405218",
+          "name": "BROADWAY/WALKER ST",
+          "lat": 40.718583,
+          "lon": -74.002673,
+          "code": "405218"
+        },
+        {
+          "id": "MTA_404185",
+          "name": "BROADWAY/THOMAS ST",
+          "lat": 40.715464,
+          "lon": -74.005263,
+          "code": "404185"
+        },
+        {
+          "id": "MTA_404186",
+          "name": "BROADWAY/MURRAY ST",
+          "lat": 40.71283,
+          "lon": -74.007535,
+          "code": "404186"
+        },
+        {
+          "id": "MTA_404225",
+          "name": "BROADWAY/BARCLAY ST",
+          "lat": 40.711896,
+          "lon": -74.008313,
+          "code": "404225"
+        },
+        {
+          "id": "MTA_404188",
+          "name": "BROADWAY/CEDAR ST",
+          "lat": 40.708888,
+          "lon": -74.01086,
+          "code": "404188"
+        },
+        {
+          "id": "MTA_404231",
+          "name": "BROADWAY/EXCHANGE ALLEY",
+          "lat": 40.707027,
+          "lon": -74.012382,
+          "code": "404231"
+        },
+        {
+          "id": "MTA_803234",
+          "name": "BATTERY PL/GREENWICH ST",
+          "lat": 40.704921,
+          "lon": -74.015441,
+          "code": "803234"
+        },
+        {
+          "id": "MTA_308107",
+          "name": "WAKEMAN PL/RIDGE BLVD",
+          "lat": 40.639351,
+          "lon": -74.026868,
+          "code": "308107"
+        },
+        {
+          "id": "MTA_308087",
+          "name": "WAKEMAN PL/3 AV",
+          "lat": 40.638125,
+          "lon": -74.024872,
+          "code": "308087"
+        },
+        {
+          "id": "MTA_300064",
+          "name": "BAY RIDGE AV/3 AV",
+          "lat": 40.635935,
+          "lon": -74.026507,
+          "code": "300064"
+        },
+        {
+          "id": "MTA_300066",
+          "name": "BAY RIDGE AV/COLONIAL RD",
+          "lat": 40.637514,
+          "lon": -74.031606,
+          "code": "300066"
+        },
+        {
+          "id": "MTA_308088",
+          "name": "SHORE RD/BAY RIDGE AV",
+          "lat": 40.63843,
+          "lon": -74.036175,
+          "code": "308088"
+        },
+        {
+          "id": "MTA_308089",
+          "name": "SHORE RD/72 ST",
+          "lat": 40.635944,
+          "lon": -74.03739,
+          "code": "308089"
+        },
+        {
+          "id": "MTA_308090",
+          "name": "SHORE RD/BAY RIDGE PKWY",
+          "lat": 40.633545,
+          "lon": -74.037091,
+          "code": "308090"
+        },
+        {
+          "id": "MTA_308091",
+          "name": "SHORE RD/79 ST",
+          "lat": 40.631403,
+          "lon": -74.038844,
+          "code": "308091"
+        },
+        {
+          "id": "MTA_308092",
+          "name": "SHORE RD/83 ST",
+          "lat": 40.627754,
+          "lon": -74.04019,
+          "code": "308092"
+        },
+        {
+          "id": "MTA_301714",
+          "name": "SHORE RD/88 ST",
+          "lat": 40.624295,
+          "lon": -74.040876,
+          "code": "301714"
+        },
+        {
+          "id": "MTA_301716",
+          "name": "SHORE RD/91 ST",
+          "lat": 40.621235,
+          "lon": -74.040435,
+          "code": "301716"
+        },
+        {
+          "id": "MTA_301717",
+          "name": "SHORE RD/OLIVER ST",
+          "lat": 40.618872,
+          "lon": -74.039907,
+          "code": "301717"
+        },
+        {
+          "id": "MTA_301718",
+          "name": "SHORE RD/RIDGE BLVD",
+          "lat": 40.616924,
+          "lon": -74.038721,
+          "code": "301718"
+        },
+        {
+          "id": "MTA_301719",
+          "name": "SHORE RD/97 ST",
+          "lat": 40.614978,
+          "lon": -74.037686,
+          "code": "301719"
+        },
+        {
+          "id": "MTA_301720",
+          "name": "SHORE RD/99 ST",
+          "lat": 40.61357,
+          "lon": -74.037041,
+          "code": "301720"
+        },
+        {
+          "id": "MTA_301721",
+          "name": "3 AV/SHORE RD",
+          "lat": 40.612681,
+          "lon": -74.035895,
+          "code": "301721"
+        },
+        {
+          "id": "MTA_301722",
+          "name": "3 AV/MARINE AV",
+          "lat": 40.614823,
+          "lon": -74.034585,
+          "code": "301722"
+        },
+        {
+          "id": "MTA_301723",
+          "name": "MARINE AV/4 AV",
+          "lat": 40.614019,
+          "lon": -74.032866,
+          "code": "301723"
+        },
+        {
+          "id": "MTA_901024",
+          "name": "SHORE RD/4 AV",
+          "lat": 40.611763,
+          "lon": -74.035126,
+          "code": "901024"
+        }
+      ]
+    },
+    {
+      "id": "0",
+      "label": "MIDTOWN 57 ST via CHURCH via MADISON",
+      "stops": [
+        {
+          "id": "MTA_308640",
+          "name": "SHORE RD/4 AV",
+          "lat": 40.611842,
+          "lon": -74.035202,
+          "code": "308640"
+        },
+        {
+          "id": "MTA_301604",
+          "name": "SHORE RD/99 ST",
+          "lat": 40.614081,
+          "lon": -74.037102,
+          "code": "301604"
+        },
+        {
+          "id": "MTA_301605",
+          "name": "SHORE RD/97 ST",
+          "lat": 40.615508,
+          "lon": -74.037701,
+          "code": "301605"
+        },
+        {
+          "id": "MTA_301606",
+          "name": "SHORE RD/RIDGE BLVD",
+          "lat": 40.617525,
+          "lon": -74.038876,
+          "code": "301606"
+        },
+        {
+          "id": "MTA_301607",
+          "name": "SHORE RD/OLIVER ST",
+          "lat": 40.619415,
+          "lon": -74.040023,
+          "code": "301607"
+        },
+        {
+          "id": "MTA_301608",
+          "name": "SHORE RD/91 ST",
+          "lat": 40.622004,
+          "lon": -74.040075,
+          "code": "301608"
+        },
+        {
+          "id": "MTA_307958",
+          "name": "SHORE RD/88 ST",
+          "lat": 40.624496,
+          "lon": -74.040638,
+          "code": "307958"
+        },
+        {
+          "id": "MTA_307780",
+          "name": "SHORE RD/83 ST",
+          "lat": 40.627897,
+          "lon": -74.039898,
+          "code": "307780"
+        },
+        {
+          "id": "MTA_307959",
+          "name": "SHORE RD/79 ST",
+          "lat": 40.631504,
+          "lon": -74.038495,
+          "code": "307959"
+        },
+        {
+          "id": "MTA_307960",
+          "name": "SHORE RD/BAY RIDGE PKWY",
+          "lat": 40.633942,
+          "lon": -74.036695,
+          "code": "307960"
+        },
+        {
+          "id": "MTA_307961",
+          "name": "SHORE RD/72 ST",
+          "lat": 40.636202,
+          "lon": -74.036908,
+          "code": "307961"
+        },
+        {
+          "id": "MTA_300071",
+          "name": "BAY RIDGE AV/SHORE RD",
+          "lat": 40.63857,
+          "lon": -74.035368,
+          "code": "300071"
+        },
+        {
+          "id": "MTA_300073",
+          "name": "BAY RIDGE AV/COLONIAL RD",
+          "lat": 40.637191,
+          "lon": -74.030921,
+          "code": "300073"
+        },
+        {
+          "id": "MTA_307078",
+          "name": "3 AV/SENATOR ST",
+          "lat": 40.637425,
+          "lon": -74.025268,
+          "code": "307078"
+        },
+        {
+          "id": "MTA_300924",
+          "name": "3 AV/65 ST",
+          "lat": 40.639222,
+          "lon": -74.02359,
+          "code": "300924"
+        },
+        {
+          "id": "MTA_450367",
+          "name": "BATTERY PL/WASHINGTON ST",
+          "lat": 40.704768,
+          "lon": -74.01555,
+          "code": "450367"
+        },
+        {
+          "id": "MTA_400070",
+          "name": "TRINITY PL/RECTOR ST",
+          "lat": 40.708007,
+          "lon": -74.012714,
+          "code": "400070"
+        },
+        {
+          "id": "MTA_400071",
+          "name": "CHURCH ST/LIBERTY ST",
+          "lat": 40.710016,
+          "lon": -74.011358,
+          "code": "400071"
+        },
+        {
+          "id": "MTA_404890",
+          "name": "CHURCH ST/PARK PL",
+          "lat": 40.713424,
+          "lon": -74.009009,
+          "code": "404890"
+        },
+        {
+          "id": "MTA_400910",
+          "name": "CHURCH ST/CHAMBERS ST",
+          "lat": 40.714954,
+          "lon": -74.007835,
+          "code": "400910"
+        },
+        {
+          "id": "MTA_450075",
+          "name": "CHURCH ST/DUANE ST",
+          "lat": 40.716228,
+          "lon": -74.006778,
+          "code": "450075"
+        },
+        {
+          "id": "MTA_403847",
+          "name": "6 AV/WEST BROADWAY",
+          "lat": 40.7209,
+          "lon": -74.005175,
+          "code": "403847"
+        },
+        {
+          "id": "MTA_400917",
+          "name": "6 AV/SPRING ST",
+          "lat": 40.72573,
+          "lon": -74.00387,
+          "code": "400917"
+        },
+        {
+          "id": "MTA_400723",
+          "name": "6 AV/WAVERLY PL",
+          "lat": 40.733006,
+          "lon": -73.999838,
+          "code": "400723"
+        },
+        {
+          "id": "MTA_404897",
+          "name": "6 AV/ W 14 ST",
+          "lat": 40.737609,
+          "lon": -73.9966,
+          "code": "404897"
+        },
+        {
+          "id": "MTA_402128",
+          "name": "W 23 ST/6 AV",
+          "lat": 40.74236,
+          "lon": -73.991763,
+          "code": "402128"
+        },
+        {
+          "id": "MTA_404295",
+          "name": "MADISON AV/E 25 ST",
+          "lat": 40.742006,
+          "lon": -73.987081,
+          "code": "404295"
+        },
+        {
+          "id": "MTA_404877",
+          "name": "MADISON AV/E 29 ST",
+          "lat": 40.744849,
+          "lon": -73.984987,
+          "code": "404877"
+        },
+        {
+          "id": "MTA_404878",
+          "name": "MADISON AV/E 34 ST",
+          "lat": 40.747357,
+          "lon": -73.983153,
+          "code": "404878"
+        },
+        {
+          "id": "MTA_400191",
+          "name": "MADISON AV/E 37 ST",
+          "lat": 40.749808,
+          "lon": -73.981344,
+          "code": "400191"
+        },
+        {
+          "id": "MTA_404879",
+          "name": "MADISON AV/E 42 ST",
+          "lat": 40.752666,
+          "lon": -73.979335,
+          "code": "404879"
+        },
+        {
+          "id": "MTA_404299",
+          "name": "MADISON AV/E 48 ST",
+          "lat": 40.756882,
+          "lon": -73.976199,
+          "code": "404299"
+        },
+        {
+          "id": "MTA_450106",
+          "name": "MADISON AV/E 54 ST",
+          "lat": 40.760293,
+          "lon": -73.973773,
+          "code": "450106"
+        },
+        {
+          "id": "MTA_404907",
+          "name": "E 57 ST/MADISON AV",
+          "lat": 40.762461,
+          "lon": -73.972734,
+          "code": "404907"
+        }
+      ]
+    }
+  ],
+  "X37": [
+    {
+      "id": "1",
+      "label": "BAY RIDGE SHORE RD via 23 ST via FDR DR",
+      "stops": [
+        {
+          "id": "MTA_402227",
+          "name": "E 57 ST/MADISON AV",
+          "lat": 40.762524,
+          "lon": -73.972826,
+          "code": "402227"
+        },
+        {
+          "id": "MTA_404179",
+          "name": "5 AV/W 52 ST",
+          "lat": 40.759519,
+          "lon": -73.976567,
+          "code": "404179"
+        },
+        {
+          "id": "MTA_400134",
+          "name": "5 AV/W 44 ST",
+          "lat": 40.7545,
+          "lon": -73.980223,
+          "code": "400134"
+        },
+        {
+          "id": "MTA_404181",
+          "name": "5 AV/W 41 ST",
+          "lat": 40.752469,
+          "lon": -73.981704,
+          "code": "404181"
+        },
+        {
+          "id": "MTA_405049",
+          "name": "5 AV/W 35 ST",
+          "lat": 40.748922,
+          "lon": -73.984296,
+          "code": "405049"
+        },
+        {
+          "id": "MTA_404183",
+          "name": "5 AV/W 30 ST",
+          "lat": 40.745638,
+          "lon": -73.986682,
+          "code": "404183"
+        },
+        {
+          "id": "MTA_404942",
+          "name": "E 23 ST/BROADWAY",
+          "lat": 40.741032,
+          "lon": -73.988625,
+          "code": "404942"
+        },
+        {
+          "id": "MTA_402132",
+          "name": "E 23 ST/PARK AV SOUTH",
+          "lat": 40.739922,
+          "lon": -73.985994,
+          "code": "402132"
+        },
+        {
+          "id": "MTA_402134",
+          "name": "E 23 ST/3 AV",
+          "lat": 40.738589,
+          "lon": -73.982755,
+          "code": "402134"
+        },
+        {
+          "id": "MTA_405507",
+          "name": "E 23 ST/1 AV",
+          "lat": 40.736864,
+          "lon": -73.978692,
+          "code": "405507"
+        },
+        {
+          "id": "MTA_308107",
+          "name": "WAKEMAN PL/RIDGE BLVD",
+          "lat": 40.639351,
+          "lon": -74.026868,
+          "code": "308107"
+        },
+        {
+          "id": "MTA_308087",
+          "name": "WAKEMAN PL/3 AV",
+          "lat": 40.638125,
+          "lon": -74.024872,
+          "code": "308087"
+        },
+        {
+          "id": "MTA_300064",
+          "name": "BAY RIDGE AV/3 AV",
+          "lat": 40.635935,
+          "lon": -74.026507,
+          "code": "300064"
+        },
+        {
+          "id": "MTA_300066",
+          "name": "BAY RIDGE AV/COLONIAL RD",
+          "lat": 40.637514,
+          "lon": -74.031606,
+          "code": "300066"
+        },
+        {
+          "id": "MTA_308088",
+          "name": "SHORE RD/BAY RIDGE AV",
+          "lat": 40.63843,
+          "lon": -74.036175,
+          "code": "308088"
+        },
+        {
+          "id": "MTA_308089",
+          "name": "SHORE RD/72 ST",
+          "lat": 40.635944,
+          "lon": -74.03739,
+          "code": "308089"
+        },
+        {
+          "id": "MTA_308090",
+          "name": "SHORE RD/BAY RIDGE PKWY",
+          "lat": 40.633545,
+          "lon": -74.037091,
+          "code": "308090"
+        },
+        {
+          "id": "MTA_308091",
+          "name": "SHORE RD/79 ST",
+          "lat": 40.631403,
+          "lon": -74.038844,
+          "code": "308091"
+        },
+        {
+          "id": "MTA_308092",
+          "name": "SHORE RD/83 ST",
+          "lat": 40.627754,
+          "lon": -74.04019,
+          "code": "308092"
+        },
+        {
+          "id": "MTA_301714",
+          "name": "SHORE RD/88 ST",
+          "lat": 40.624295,
+          "lon": -74.040876,
+          "code": "301714"
+        },
+        {
+          "id": "MTA_301716",
+          "name": "SHORE RD/91 ST",
+          "lat": 40.621235,
+          "lon": -74.040435,
+          "code": "301716"
+        },
+        {
+          "id": "MTA_301717",
+          "name": "SHORE RD/OLIVER ST",
+          "lat": 40.618872,
+          "lon": -74.039907,
+          "code": "301717"
+        },
+        {
+          "id": "MTA_301718",
+          "name": "SHORE RD/RIDGE BLVD",
+          "lat": 40.616924,
+          "lon": -74.038721,
+          "code": "301718"
+        },
+        {
+          "id": "MTA_301719",
+          "name": "SHORE RD/97 ST",
+          "lat": 40.614978,
+          "lon": -74.037686,
+          "code": "301719"
+        },
+        {
+          "id": "MTA_301720",
+          "name": "SHORE RD/99 ST",
+          "lat": 40.61357,
+          "lon": -74.037041,
+          "code": "301720"
+        },
+        {
+          "id": "MTA_301721",
+          "name": "3 AV/SHORE RD",
+          "lat": 40.612681,
+          "lon": -74.035895,
+          "code": "301721"
+        },
+        {
+          "id": "MTA_301722",
+          "name": "3 AV/MARINE AV",
+          "lat": 40.614823,
+          "lon": -74.034585,
+          "code": "301722"
+        },
+        {
+          "id": "MTA_301723",
+          "name": "MARINE AV/4 AV",
+          "lat": 40.614019,
+          "lon": -74.032866,
+          "code": "301723"
+        },
+        {
+          "id": "MTA_901024",
+          "name": "SHORE RD/4 AV",
+          "lat": 40.611763,
+          "lon": -74.035126,
+          "code": "901024"
+        }
+      ]
+    },
+    {
+      "id": "0",
+      "label": "MIDTOWN 57 ST via FDR-23 ST via MADISON",
+      "stops": [
+        {
+          "id": "MTA_308640",
+          "name": "SHORE RD/4 AV",
+          "lat": 40.611842,
+          "lon": -74.035202,
+          "code": "308640"
+        },
+        {
+          "id": "MTA_301604",
+          "name": "SHORE RD/99 ST",
+          "lat": 40.614081,
+          "lon": -74.037102,
+          "code": "301604"
+        },
+        {
+          "id": "MTA_301605",
+          "name": "SHORE RD/97 ST",
+          "lat": 40.615508,
+          "lon": -74.037701,
+          "code": "301605"
+        },
+        {
+          "id": "MTA_301606",
+          "name": "SHORE RD/RIDGE BLVD",
+          "lat": 40.617525,
+          "lon": -74.038876,
+          "code": "301606"
+        },
+        {
+          "id": "MTA_301607",
+          "name": "SHORE RD/OLIVER ST",
+          "lat": 40.619415,
+          "lon": -74.040023,
+          "code": "301607"
+        },
+        {
+          "id": "MTA_301608",
+          "name": "SHORE RD/91 ST",
+          "lat": 40.622004,
+          "lon": -74.040075,
+          "code": "301608"
+        },
+        {
+          "id": "MTA_307958",
+          "name": "SHORE RD/88 ST",
+          "lat": 40.624496,
+          "lon": -74.040638,
+          "code": "307958"
+        },
+        {
+          "id": "MTA_307780",
+          "name": "SHORE RD/83 ST",
+          "lat": 40.627897,
+          "lon": -74.039898,
+          "code": "307780"
+        },
+        {
+          "id": "MTA_307959",
+          "name": "SHORE RD/79 ST",
+          "lat": 40.631504,
+          "lon": -74.038495,
+          "code": "307959"
+        },
+        {
+          "id": "MTA_307960",
+          "name": "SHORE RD/BAY RIDGE PKWY",
+          "lat": 40.633942,
+          "lon": -74.036695,
+          "code": "307960"
+        },
+        {
+          "id": "MTA_307961",
+          "name": "SHORE RD/72 ST",
+          "lat": 40.636202,
+          "lon": -74.036908,
+          "code": "307961"
+        },
+        {
+          "id": "MTA_300071",
+          "name": "BAY RIDGE AV/SHORE RD",
+          "lat": 40.63857,
+          "lon": -74.035368,
+          "code": "300071"
+        },
+        {
+          "id": "MTA_300073",
+          "name": "BAY RIDGE AV/COLONIAL RD",
+          "lat": 40.637191,
+          "lon": -74.030921,
+          "code": "300073"
+        },
+        {
+          "id": "MTA_307078",
+          "name": "3 AV/SENATOR ST",
+          "lat": 40.637425,
+          "lon": -74.025268,
+          "code": "307078"
+        },
+        {
+          "id": "MTA_300924",
+          "name": "3 AV/65 ST",
+          "lat": 40.639222,
+          "lon": -74.02359,
+          "code": "300924"
+        },
+        {
+          "id": "MTA_402143",
+          "name": "E 23 ST/1 AV",
+          "lat": 40.737297,
+          "lon": -73.97936,
+          "code": "402143"
+        },
+        {
+          "id": "MTA_402145",
+          "name": "E 23 ST/3 AV",
+          "lat": 40.739027,
+          "lon": -73.983456,
+          "code": "402145"
+        },
+        {
+          "id": "MTA_404833",
+          "name": "E 23 ST/PARK AV SOUTH",
+          "lat": 40.740491,
+          "lon": -73.986847,
+          "code": "404833"
+        },
+        {
+          "id": "MTA_404295",
+          "name": "MADISON AV/E 25 ST",
+          "lat": 40.742006,
+          "lon": -73.987081,
+          "code": "404295"
+        },
+        {
+          "id": "MTA_404877",
+          "name": "MADISON AV/E 29 ST",
+          "lat": 40.744849,
+          "lon": -73.984987,
+          "code": "404877"
+        },
+        {
+          "id": "MTA_404878",
+          "name": "MADISON AV/E 34 ST",
+          "lat": 40.747357,
+          "lon": -73.983153,
+          "code": "404878"
+        },
+        {
+          "id": "MTA_404903",
+          "name": "MADISON AV/E 37 ST",
+          "lat": 40.749803,
+          "lon": -73.981377,
+          "code": "404903"
+        },
+        {
+          "id": "MTA_404879",
+          "name": "MADISON AV/E 42 ST",
+          "lat": 40.752666,
+          "lon": -73.979335,
+          "code": "404879"
+        },
+        {
+          "id": "MTA_404299",
+          "name": "MADISON AV/E 48 ST",
+          "lat": 40.756882,
+          "lon": -73.976199,
+          "code": "404299"
+        },
+        {
+          "id": "MTA_450106",
+          "name": "MADISON AV/E 54 ST",
+          "lat": 40.760293,
+          "lon": -73.973773,
+          "code": "450106"
+        },
+        {
+          "id": "MTA_404907",
+          "name": "E 57 ST/MADISON AV",
+          "lat": 40.762461,
+          "lon": -73.972734,
+          "code": "404907"
+        }
+      ]
+    }
+  ]
+}
